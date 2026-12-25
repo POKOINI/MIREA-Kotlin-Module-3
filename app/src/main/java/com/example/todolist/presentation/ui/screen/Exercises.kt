@@ -87,9 +87,10 @@ fun AdaptiveHome(size: WindowWidthSizeClass, counter: CounterViewModel, onDetail
 @Composable
 private fun CompactHome(counter: CounterViewModel, onDetails: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().testTag("compact-layout")) {
+        val panelHeight = maxHeight * 0.6f
         Column(Modifier.fillMaxSize()) {
             // Список сохраняет доступное место и при низком окне; панель сама прокручивается.
-            CounterPanel(counter, onDetails, Modifier.heightIn(max = maxHeight * 0.6f))
+            CounterPanel(counter, onDetails, Modifier.heightIn(max = panelHeight))
             ExerciseList(Modifier.fillMaxWidth().weight(1f))
         }
     }
