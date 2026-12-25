@@ -10,12 +10,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /** Run explicitly with -e class com.example.todolist.M3Evidence; output is not mocked. */
 @RunWith(AndroidJUnit4::class)
 class M3Evidence {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(ResetTodoPreferencesRule()).around(compose)
 
     private fun capture(fileName: String) {
         compose.waitForIdle()
@@ -44,6 +46,7 @@ class M3Evidence {
         compose.onNodeWithText("Счётчик: 3").assertIsDisplayed()
         capture("03-counter-before")
         val initial = compose.activity.requestedOrientation
+        val initialConfiguration = compose.activity.resources.configuration.orientation
         try {
             compose.activityRule.scenario.onActivity {
                 it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -55,6 +58,9 @@ class M3Evidence {
             capture("04-counter-landscape")
         } finally {
             compose.activityRule.scenario.onActivity { it.requestedOrientation = initial }
+            compose.waitUntil(7_000) {
+                compose.activity.resources.configuration.orientation == initialConfiguration
+            }
         }
         compose.onNodeWithText("Открыть Details").performClick()
         compose.onNodeWithText("Details").assertIsDisplayed()
@@ -62,10 +68,11 @@ class M3Evidence {
         compose.onNodeWithText("Назад").performClick()
         compose.onNodeWithTag("tab-todos").performClick()
         compose.waitUntil(7_000) {
-            compose.onAllNodesWithTag("todo-card-1").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("todo-progress").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("todo-scroll").performScrollToIndex(0)
         capture("06-todo-list")
+        compose.onNodeWithTag("todo-scroll").performScrollToNode(hasTestTag("todo-card-1"))
         compose.onNodeWithTag("todo-check-1").performClick()
         compose.waitUntil(7_000) {
             compose.onAllNodes(hasTestTag("todo-check-1") and isOn()).fetchSemanticsNodes().isNotEmpty()
