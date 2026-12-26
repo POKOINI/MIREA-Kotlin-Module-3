@@ -10,7 +10,8 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.todolist.data.local.TodoJsonDataSource
+import com.example.todolist.data.local.todoAssetDataSource
+import com.example.todolist.data.local.PreferencesTodoCompletionStore
 import com.example.todolist.data.repository.JsonTodoRepository
 import com.example.todolist.domain.usecase.GetTodosUseCase
 import com.example.todolist.domain.usecase.ToggleTodoUseCase
@@ -24,7 +25,10 @@ class MainActivity : ComponentActivity() {
     private val todos by viewModels<TodoViewModel> {
         viewModelFactory {
             initializer {
-                val repository = JsonTodoRepository(TodoJsonDataSource(applicationContext))
+                val repository = JsonTodoRepository(
+                    source = todoAssetDataSource(applicationContext),
+                    completionStore = PreferencesTodoCompletionStore(applicationContext),
+                )
                 TodoViewModel(GetTodosUseCase(repository), ToggleTodoUseCase(repository))
             }
         }

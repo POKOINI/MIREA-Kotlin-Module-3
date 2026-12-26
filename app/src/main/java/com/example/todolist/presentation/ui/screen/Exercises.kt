@@ -2,6 +2,8 @@ package com.example.todolist.presentation.ui.screen
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -59,7 +61,7 @@ fun ExerciseList(modifier: Modifier = Modifier) {
 @Composable
 private fun CounterPanel(counter: CounterViewModel, onDetails: () -> Unit, modifier: Modifier = Modifier) {
     val count by counter.count.collectAsStateWithLifecycle()
-    Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Home · Модуль 3", style = MaterialTheme.typography.headlineLarge)
         Text("Счётчик: $count", modifier = Modifier.testTag("counter"))
         OutlinedButton(onClick = counter::increment) { Text("Увеличить") }
@@ -70,10 +72,7 @@ private fun CounterPanel(counter: CounterViewModel, onDetails: () -> Unit, modif
 @Composable
 fun AdaptiveHome(size: WindowWidthSizeClass, counter: CounterViewModel, onDetails: () -> Unit) {
     when (size) {
-        WindowWidthSizeClass.Compact -> Column(Modifier.fillMaxSize().testTag("compact-layout")) {
-            CounterPanel(counter, onDetails)
-            ExerciseList(Modifier.fillMaxWidth().weight(1f))
-        }
+        WindowWidthSizeClass.Compact -> CompactHome(counter, onDetails)
         WindowWidthSizeClass.Medium, WindowWidthSizeClass.Expanded -> Row(
             Modifier.fillMaxSize().testTag("wide-layout"),
         ) {
@@ -81,8 +80,17 @@ fun AdaptiveHome(size: WindowWidthSizeClass, counter: CounterViewModel, onDetail
             VerticalDivider(Modifier.fillMaxHeight())
             CounterPanel(counter, onDetails, Modifier.weight(1f))
         }
-        else -> Column(Modifier.fillMaxSize().testTag("compact-layout")) {
-            CounterPanel(counter, onDetails)
+        else -> CompactHome(counter, onDetails)
+    }
+}
+
+@Composable
+private fun CompactHome(counter: CounterViewModel, onDetails: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("compact-layout")) {
+        val panelHeight = maxHeight * 0.6f
+        Column(Modifier.fillMaxSize()) {
+            // Список сохраняет доступное место и при низком окне; панель сама прокручивается.
+            CounterPanel(counter, onDetails, Modifier.heightIn(max = panelHeight))
             ExerciseList(Modifier.fillMaxWidth().weight(1f))
         }
     }
@@ -90,7 +98,7 @@ fun AdaptiveHome(size: WindowWidthSizeClass, counter: CounterViewModel, onDetail
 
 @Composable
 fun ExerciseDetails(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Details", style = MaterialTheme.typography.headlineLarge)
         Text("Этот экран открыт маршрутом Navigation Compose из Home.")
         OutlinedButton(onClick = onBack) { Text("Назад") }
